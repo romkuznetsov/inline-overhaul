@@ -19,12 +19,18 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
      нумерация сквозная через все разделы версии. Держит форму
      `tests/regression/release_notes_tests.js`. -->
 
-## Unreleased
+## 0.17.0
+
+_2026-12-05 · [all changes since 0.16.4](https://github.com/romkuznetsov/inline-overhaul/compare/0.16.4...0.17.0)_
 
 > [!NOTE]
-> ✨ **1** new thing
+> ✨ **1** new thing · 🎨 **1** change you can see
+>
+> **New in this release**
+> - **An eye next to a Field hides it from tagWheel**
 
 1. ✨ **An eye next to a Field hides it from tagWheel.** Its commands keep working, and one more click brings the Field back
+2. 🎨 **The plugin can be enabled in Obsidian mobile.** Commands run from the command palette; tagWheel still needs a keyboard and the settings panel a wide screen
 
 ## 0.16.4
 

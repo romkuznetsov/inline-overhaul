@@ -268,7 +268,7 @@ Commands that come from your setup:
 
 ## What it does not do
 
-- **Desktop only.** Mobile is not supported, and the manifest says so.
+- **Mobile is not finished.** The plugin can be enabled in Obsidian mobile and its commands run from the command palette, but tagWheel still needs a keyboard and the settings panel a wide screen.
 - **No translation ships.** The language folder holds one file, `default.js`. A language appears when you put a file next to it.
 - **It is a public beta.** Back up your vault before installing or updating, and try Transform on notes you can afford to lose: it writes real files.
 - **It syncs nothing.** No account, no server, no telemetry, no network requests.
@@ -276,7 +276,7 @@ Commands that come from your setup:
 
 ## Requirements
 
-- Obsidian desktop **1.13.0** or newer: the settings panel uses the settings API that arrived in 1.13.
+- Obsidian **1.13.0** or newer: the settings panel uses the settings API that arrived in 1.13.
 - Installed through BRAT while the plugin is in beta: `romkuznetsov/inline-overhaul`.
 
 ## Where to go next

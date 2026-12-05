@@ -344,6 +344,22 @@ function main(): void {
     + varsByFile.map(([rel, n]) => rel + " " + n).join(", "));
   console.log("  ok  styles.css (П17): строк " + css.split("\n").length
     + ", шестнадцатеричных цветов " + hexes);
+
+  /*
+   * Мобильные (П33, слово заказчика 2026-12-05): флаг снят, и просмотр назад в
+   * регулярном выражении запрещён — в iOS ниже 16.4 его нет, и сборка там не
+   * разбирается целиком. Смотрим и сборку (правило 22).
+   */
+  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "manifest.json"), "utf8"));
+  assert.strictEqual(manifest.isDesktopOnly, false, "manifest.json: плагин открыт мобильным");
+  const lookbehind = /\(\?<[=!]/;
+  const withLookbehind = bodies.filter((b) => lookbehind.test(b.code)).map((b) => b.rel);
+  assert.deepStrictEqual(withLookbehind, [], "просмотр назад в регулярном выражении: " + withLookbehind.join(", "));
+  const dist = path.join(repoRoot, "dist", "main.js");
+  if (fs.existsSync(dist)) {
+    assert.ok(!lookbehind.test(fs.readFileSync(dist, "utf8")), "просмотр назад в dist/main.js");
+  }
+  console.log("  ok  мобильные (П33): флаг снят, просмотра назад нет");
 }
 
 main();
