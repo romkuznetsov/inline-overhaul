@@ -237,6 +237,7 @@ A Field is one thing a line can have: a tag, a link to a note, an emoji item suc
 
 - The list is drawn as two halves of a line: `Left Block` is written before your text, `Right Block` after it.
 - Drag a Field to reorder it or to move it into another Block, or step it with the arrows.
+- The eye next to the arrows hides the Field from tagWheel, and its commands keep working. It sets `Active` to `Commands only`; a second click sets `Yes`. A hidden Field is dimmed in the list.
 - `Add Block` adds a custom block under `Right Block`, named `Custom block 1` and so on.
   - Its Fields are written where the cursor is, by its own command `tagWheel <block>`.
   - The pencil renames it, and its command follows the new name.
@@ -552,7 +553,7 @@ Two rows give a link Value shown as your own text (`Show` = `custom`) what an or
 | `Drag to move` | A Value shown as your own text can be dragged into another note | off |
 | `Link target color` | The name you read in a wikilink, between `[[` and `]]` | unset |
 | `Link brackets color` | The markup around it: `[[` and `]]` | unset |
-| `Hyperlink target color` | The text of a Markdown link, between the square brackets | unset |
+| `Hyperlink target color` | The text of a Markdown link, between the square brackets; while unset it takes `Hyperlink address color` | unset |
 | `Hyperlink brackets color` | The square brackets and the round ones, without the address | unset |
 | `Hyperlink address color` | The address, inside the round brackets or written on its own | unset |
 

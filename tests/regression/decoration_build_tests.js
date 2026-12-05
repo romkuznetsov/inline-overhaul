@@ -145,4 +145,44 @@ withCapturedErrors((said) => {
   ok("журнала нет — запись просто не делается");
 }
 
+/* ---- 452у: подпись гиперссылки без своего цвета берёт цвет адреса ------- */
+
+{
+  /*
+   * Зовётся настоящий `buildTagVisualLayer` на настоящем `@codemirror/state`;
+   * подделан только вид (документ и видимый отрезок), остальное он берёт из
+   * конфига. Разведены три состояния, а не два: на «пусто → цвет адреса» одно
+   * лишь «цвет есть» зеленело бы и у кода, который красит подпись всегда.
+   */
+  const configNormalize = require(path.join(__dirname, "..", "..", "src", "core", "config_normalize.js"));
+  const LINE = "[Docs](https://example.com/a) и www.example.org";
+  const paintOf = (hyperlink) => {
+    const cfg = configNormalize.migrateConfig({ schemaVersion: 2, visual: { tags: { hyperlink } } });
+    const view = { state: cmState.EditorState.create({ doc: LINE }), visibleRanges: [{ from: 0, to: LINE.length }] };
+    const built = decorations.buildTagVisualLayer(view, { getConfig: () => cfg });
+    const out = [];
+    built.decorations.between(0, LINE.length, (from, to, v) => {
+      const style = String((v.spec.attributes && v.spec.attributes.style) || "");
+      out.push({ text: LINE.slice(from, to), style });
+    });
+    return out;
+  };
+  const labelOf = (list) => list.find((d) => d.text === "Docs");
+
+  const viaAddress = paintOf({ targetColor: "", bracketsColor: "", addressColor: "#4b2ec4" });
+  assertTrue(labelOf(viaAddress), "подпись нарисована, когда задан только цвет адреса");
+  assertTrue(labelOf(viaAddress).style.includes("--io-link-target: #4b2ec4"),
+    "пустой цвет подписи: подпись берёт цвет адреса, а вышло " + labelOf(viaAddress).style);
+
+  const own = paintOf({ targetColor: "#0f7a2e", bracketsColor: "", addressColor: "#4b2ec4" });
+  assertTrue(labelOf(own).style.includes("--io-link-target: #0f7a2e"), "свой цвет подписи сильнее цвета адреса");
+
+  const none = paintOf({ targetColor: "", bracketsColor: "", addressColor: "" });
+  assertEq(labelOf(none), undefined, "оба цвета пусты: подписи цвет не ставится, она остаётся у темы");
+
+  assertTrue(!viaAddress.some((d) => d.text === "www.example.org" && d.style.includes("--io-link-target")),
+    "голый адрес подписью не считается и цвет подписи не получает");
+  ok("452у: подпись гиперссылки без своего цвета берёт цвет адреса");
+}
+
 console.log("\n" + passed + " проверок пройдено");

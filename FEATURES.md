@@ -60,6 +60,8 @@ In the list of Fields each type is marked by a small tile: `#`, `[[`, `☺`, `/`
 - **The eye** in front of a Value hides it from `next`, `previous` and tagWheel.
   - a line that already has the Value still reads it
   - works for tags, links and the list Values of an Element
+- **The eye** next to a Field in the list hides the whole Field from tagWheel.
+  - its commands keep working
 - **One spelling, one Field.** A Value written the same way as a Value of another Field is refused, so the plugin never has to guess whose `#todo` it is.
 - **A Value shown as your own text.** The `Show` column draws a Value as an emoji, as text you type, or as nothing. A shown link still opens its note on click.
 - **Link Values follow their notes.**

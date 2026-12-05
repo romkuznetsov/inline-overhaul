@@ -167,6 +167,8 @@ export const BLOCK_TEXTS = {
     DRAG_CHILD_FIELD: "Drag {0} — it moves with {1}",
     MOVE_FIELD_UP: "Move {0} up, and across the line at the top",
     MOVE_FIELD_DOWN: "Move {0} down, and across the line at the bottom",
+    FIELD_HIDE: "Hide {0} from tagWheel. Its commands keep working",
+    FIELD_SHOW: "Show {0} in tagWheel",
     /* Правая колонка: шапка и разделы. */
     DETAIL_TIP: "Everything about the Field you picked on the left: its name in tagWheel, its Values, how it acts on a line and which note property it goes into. Nothing here changes the other Fields. Pick another Field on the left and this whole column switches to it",
     SHORT_NAME_NAME: "Name in tagWheel",

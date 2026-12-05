@@ -517,6 +517,19 @@ export function renderFieldList(list: El, o: FieldsViewOpts): void {
       /* Место под стрелки занято всегда, видны у рабочей строки (Ф18); дочерний ходит за родителем (Ф20). */
       const tools = el(item, "span", "io-fields__tools");
       if (row.parent) continue;
+      /* Глаз — быстрый ход ряда `Active` (его пункт «Новое» 2026-10-16): открыт — `yes`, закрыт — `hotkey_only` или `no`. */
+      const shown = row.active === "yes";
+      if (!shown) item.classList.add("io-fields__item--off");
+      const eye = btn(tools, "io-icon io-eye" + (shown ? "" : " io-eye--off"), {
+        label: say(shown ? "FIELD_HIDE" : "FIELD_SHOW", row.label),
+      });
+      eye.setAttribute("aria-pressed", shown ? "true" : "false");
+      eye.disabled = !o.enabled;
+      eye.addEventListener("click", (() => {
+        if (!o.enabled) return;
+        o.model.setActive(row.key, shown ? "hotkey_only" : "yes");
+        o.redraw();
+      }) as never);
       const arrow = (glyph: string, dir: -1 | 1, label: string): void => {
         const b = btn(tools, "io-icon", { text: glyph, label });
         b.disabled = !o.enabled;
