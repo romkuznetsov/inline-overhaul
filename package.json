@@ -1,6 +1,6 @@
 {
   "name": "inline-overhaul",
-  "version": "0.16.4",
+  "version": "0.17.0",
   "private": true,
   "scripts": {
     "build": "node tools/build/release.js",
