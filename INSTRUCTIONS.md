@@ -22,7 +22,7 @@ Step-by-step instructions for people who have already installed the plugin, one 
 
 You need:
 
-- Obsidian desktop 1.13.0 or newer; mobile is not supported
+- Obsidian 1.13.0 or newer; on mobile the plugin can be enabled, but tagWheel still needs a keyboard
 - the BRAT community plugin, which installs and updates beta plugins
 - a current backup of your vault
 

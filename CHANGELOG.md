@@ -19,6 +19,10 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
      нумерация сквозная через все разделы версии. Держит форму
      `tests/regression/release_notes_tests.js`. -->
 
+## Unreleased
+
+1. 🎨 **The plugin can be enabled in Obsidian mobile.** Commands run from the command palette; tagWheel still needs a keyboard and the settings panel a wide screen
+
 ## 0.16.4
 
 _2026-10-16 · [all changes since 0.16.3](https://github.com/romkuznetsov/inline-overhaul/compare/0.16.3...0.16.4)_

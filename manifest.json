@@ -5,5 +5,5 @@
   "minAppVersion": "1.13.0",
   "description": "Turn a raw thought into a structured line without leaving it.",
   "author": "Roman Kuznetsov",
-  "isDesktopOnly": true
+  "isDesktopOnly": false
 }
