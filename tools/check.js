@@ -9,7 +9,7 @@
  * упал; код выхода — ненулевой, если упал хоть один.
  *
  * Браузерный шаг сюда не входит нарочно: он гоняется руками и по одному
- * (`CLAUDE.md`, «Проверки»).
+ * (`docs/dev/guide/CHECKS_AND_RUNS.md`).
  */
 const path = require("path");
 const { spawn } = require("child_process");
