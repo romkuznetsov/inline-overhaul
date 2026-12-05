@@ -764,8 +764,9 @@ const LINK_PATHS = [
  * Цвета пары на узел ссылки. Пусто — у темы (У-60). Переменные те же, что у заметки
  * (У-32); у гиперссылки они объявляются на её узле — каскад отдаёт ближнему.
  */
-function linkPreviewVars(node: El, ctx: SettingsCtx, targetPath: string, bracketsPath: string): void {
-  const target = String(ctx.get(targetPath) || "").trim();
+function linkPreviewVars(node: El, ctx: SettingsCtx, targetPath: string, bracketsPath: string, targetFallbackPath?: string): void {
+  /* Подпись гиперссылки без своего цвета берёт цвет адреса, как в заметке (452у). */
+  const target = String(ctx.get(targetPath) || (targetFallbackPath ? ctx.get(targetFallbackPath) : "") || "").trim();
   const brackets = String(ctx.get(bracketsPath) || "").trim();
   cssVar(node, "--io-link-target", target || "var(--text-accent)");
   cssVar(node, "--io-link-brackets", brackets || "var(--text-accent)");
@@ -797,7 +798,8 @@ export const linkPreview: CustomRender = (host, ctx) => {
     /* Адрес — свой кусок, переменная на нём самом (2026-09-22, У-32). */
     const mdAddr = el(mdBox, "span", "io-link__mark", askText(ctx, previewKey("link-preview", "address"), text ? text.address || "" : ""));
     el(mdBox, "span", "io-link__mark", ")");
-    linkPreviewVars(mdBox, ctx, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.bracketsColor");
+    linkPreviewVars(mdBox, ctx, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.bracketsColor",
+      "visual.tags.hyperlink.addressColor");
     linkPreviewVars(mdAddr, ctx, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.addressColor");
 
     /* Голый адрес — адрес, а не подпись (2026-09-22). */

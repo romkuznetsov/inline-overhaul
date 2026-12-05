@@ -132,7 +132,7 @@ export const VISUAL_GROUPS: readonly SettingsGroup[] = [
     { kind:"color", id:"hyperlink-target-color", path:"visual.tags.hyperlink.targetColor", default:"",
       name:"Hyperlink target color", desc:"The text you read in a Markdown link — what stands between the square brackets",
       searchTerms:["Hyperlink color", "External link color", "URL color"],
-      tip:"Colors the text you read in a Markdown link, in every note\n- <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> keeps your theme’s link color\n- <b>A color</b> — <code>Docs</code> takes that color\nLinks inside backticks and images are not changed. The address has its own row below",
+      tip:"Colors the text you read in a Markdown link, in every note\n- <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> takes the Hyperlink address color; if that is empty too, it keeps your theme’s link color\n- <b>A color</b> — <code>Docs</code> takes that color\nLinks inside backticks and images are not changed. The address has its own row below",
       allowReset:true },
     { kind:"color", id:"hyperlink-brackets-color", path:"visual.tags.hyperlink.bracketsColor", default:"",
       name:"Hyperlink brackets color", desc:"The markup around it: the square brackets and the round ones, without the address",
@@ -142,7 +142,7 @@ export const VISUAL_GROUPS: readonly SettingsGroup[] = [
     { kind:"color", id:"hyperlink-address-color", path:"visual.tags.hyperlink.addressColor", default:"",
       name:"Hyperlink address color", desc:"The address itself — inside the round brackets, or written on its own",
       searchTerms:["Address color", "URL color", "Link href color"],
-      tip:"Colors every web address. Leave it empty to keep your theme’s color\n- <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored\n- <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on",
+      tip:"Colors every web address. Leave it empty to keep your theme’s color\n- <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored\n- <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on\n- <b>Link text</b> — while Hyperlink target color is empty, <code>Docs</code> takes this color too, on every line",
       allowReset:true },
     { kind:"custom", id:"link-preview", render: linkPreview }
   ]

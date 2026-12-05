@@ -553,7 +553,7 @@ Two rows give a link Value shown as your own text (`Show` = `custom`) what an or
 | `Drag to move` | A Value shown as your own text can be dragged into another note | off |
 | `Link target color` | The name you read in a wikilink, between `[[` and `]]` | unset |
 | `Link brackets color` | The markup around it: `[[` and `]]` | unset |
-| `Hyperlink target color` | The text of a Markdown link, between the square brackets | unset |
+| `Hyperlink target color` | The text of a Markdown link, between the square brackets; while unset it takes `Hyperlink address color` | unset |
 | `Hyperlink brackets color` | The square brackets and the round ones, without the address | unset |
 | `Hyperlink address color` | The address, inside the round brackets or written on its own | unset |
 
