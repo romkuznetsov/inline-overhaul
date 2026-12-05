@@ -1685,9 +1685,11 @@ body.theme-dark {
 }
 .io-fields__item:hover .io-fields__tools,
 .io-fields__item:focus-within .io-fields__tools,
-.io-fields__item[aria-current="true"] .io-fields__tools { opacity: 1; width: 34px; }
+.io-fields__item[aria-current="true"] .io-fields__tools { opacity: 1; width: 50px; }
 /* Стрелки узкие: вместе с чипом типа они съедали имя Field. */
 .io-fields__tools .io-icon { width: 16px; height: 20px; padding: 0; font-size: 10px; }
+/* Глаз Field (его пункт «Новое» 2026-10-16): убранный из tagWheel Field приглушён и в покое. */
+.io-fields__item--off .io-fields__name { opacity: 0.45; }
 
 /* Две колонки с общей строкой шапки: решение заказчика по В-92, 2026-09-08.
    Обёрток-колонок нет — ячейки лежат в сетке сами; черта между колонками
@@ -3028,7 +3030,7 @@ const SCHEMA = [
     { kind:"color", id:"hyperlink-target-color", path:"visual.tags.hyperlink.targetColor", default:"",
       name:"Hyperlink target color", desc:"The text you read in a Markdown link — what stands between the square brackets",
       searchTerms:["Hyperlink color", "External link color", "URL color"],
-      tip:"Colors the text you read in a Markdown link, in every note\n- <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> keeps your theme’s link color\n- <b>A color</b> — <code>Docs</code> takes that color\nLinks inside backticks and images are not changed. The address has its own row below",
+      tip:"Colors the text you read in a Markdown link, in every note\n- <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> takes the Hyperlink address color; if that is empty too, it keeps your theme’s link color\n- <b>A color</b> — <code>Docs</code> takes that color\nLinks inside backticks and images are not changed. The address has its own row below",
       allowReset:true },
     { kind:"color", id:"hyperlink-brackets-color", path:"visual.tags.hyperlink.bracketsColor", default:"",
       name:"Hyperlink brackets color", desc:"The markup around it: the square brackets and the round ones, without the address",
@@ -3051,7 +3053,7 @@ const SCHEMA = [
     { kind:"color", id:"hyperlink-address-color", path:"visual.tags.hyperlink.addressColor", default:"",
       name:"Hyperlink address color", desc:"The address itself — inside the round brackets, or written on its own",
       searchTerms:["Address color", "URL color", "Link href color"],
-      tip:"Colors every web address. Leave it empty to keep your theme’s color\n- <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored\n- <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on",
+      tip:"Colors every web address. Leave it empty to keep your theme’s color\n- <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored\n- <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on\n- <b>Link text</b> — while Hyperlink target color is empty, <code>Docs</code> takes this color too, on every line",
       allowReset:true },
     /* Предпросмотр внизу раздела — его слово 2026-09-22: «я просил тебя
        добавить live preview в низ io-tip-sub-link-view, чтобы можно было
@@ -6114,6 +6116,14 @@ function renderFieldList(list) {
       /* Дочерний Field ходит за родителем, своих стрелок у него нет */
       const tools = el("span", "io-fields__tools", b);
       if (!f.parent) {
+        /* Глаз — быстрый ход ряда `Active`: открыт — `yes`, закрыт — `hotkey_only` (или `no`). */
+        const shown = (f.active || "yes") === "yes";
+        if (!shown) b.classList.add("io-fields__item--off");
+        const eye = iconBtn(tools, "", (shown ? "Hide " : "Show ") + f.name + (shown ? " from tagWheel. Its commands keep working" : " in tagWheel"));
+        eye.classList.add("io-eye");
+        if (!shown) eye.classList.add("io-eye--off");
+        eye.setAttribute("aria-pressed", String(shown));
+        eye.addEventListener("click", ev => { ev.stopPropagation(); f.active = shown ? "hotkey_only" : "yes"; renderContent(); });
         const up = iconBtn(tools, "↑", "Move " + f.name + " up, and across the line at the top");
         up.addEventListener("click", ev => { ev.stopPropagation(); stepField(f, -1); });
         const down = iconBtn(tools, "↓", "Move " + f.name + " down, and across the line at the bottom");
@@ -7367,9 +7377,10 @@ function renderJumpFlashPreview(host) {
  * ровно то же, что и в заметке, и потому запасное значение здесь одно на оба
  * места (`--text-accent`), а не придумано заново.
  */
-function linkPreviewVars(node, targetPath, bracketsPath) {
+function linkPreviewVars(node, targetPath, bracketsPath, targetFallbackPath) {
+  /* Подпись гиперссылки без своего цвета берёт цвет адреса, как в заметке (452у). */
   cssVar(node, "--io-link-target",
-    String(val(targetPath) || "").trim() || "var(--text-accent)");
+    String(val(targetPath) || (targetFallbackPath ? val(targetFallbackPath) : "") || "").trim() || "var(--text-accent)");
   cssVar(node, "--io-link-brackets",
     String(val(bracketsPath) || "").trim() || "var(--text-accent)");
 }
@@ -7403,7 +7414,8 @@ function renderLinkPreview(host) {
        и каскад отдаёт ближнему (его замечание 2026-09-22). */
     const mdAddr = el("span", "io-link__mark", mdBox, pt.address);
     el("span", "io-link__mark", mdBox, ")");
-    linkPreviewVars(mdBox, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.bracketsColor");
+    linkPreviewVars(mdBox, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.bracketsColor",
+      "visual.tags.hyperlink.addressColor");
     linkPreviewVars(mdAddr, "visual.tags.hyperlink.targetColor", "visual.tags.hyperlink.addressColor");
 
     /* Голый адрес — адрес, а не подпись (его слово 2026-09-22, вечер): он

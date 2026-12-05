@@ -1013,7 +1013,7 @@ _Tip:_ - <b>Opacity</b> — the rows fade the tags, dates and links on each side
   - старые названия для поиска: «Bracket color», «Wikilink brackets»
 - **Hyperlink target color** — `hyperlink-target-color`, `color`, path `visual.tags.hyperlink.targetColor`, default `""`
   - desc: The text you read in a Markdown link — what stands between the square brackets
-  - tip: Colors the text you read in a Markdown link, in every note ⏎ - <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> keeps your theme’s link color ⏎ - <b>A color</b> — <code>Docs</code> takes that color ⏎ Links inside backticks and images are not changed. The address has its own row below
+  - tip: Colors the text you read in a Markdown link, in every note ⏎ - <b>Empty</b> — <code>Docs</code> in <code>[Docs](https://example.com)</code> takes the Hyperlink address color; if that is empty too, it keeps your theme’s link color ⏎ - <b>A color</b> — <code>Docs</code> takes that color ⏎ Links inside backticks and images are not changed. The address has its own row below
   - старые названия для поиска: «Hyperlink color», «External link color», «URL color»
 - **Hyperlink brackets color** — `hyperlink-brackets-color`, `color`, path `visual.tags.hyperlink.bracketsColor`, default `""`
   - desc: The markup around it: the square brackets and the round ones, without the address
@@ -1021,7 +1021,7 @@ _Tip:_ - <b>Opacity</b> — the rows fade the tags, dates and links on each side
   - старые названия для поиска: «Hyperlink brackets», «URL markup color», «Address color»
 - **Hyperlink address color** — `hyperlink-address-color`, `color`, path `visual.tags.hyperlink.addressColor`, default `""`
   - desc: The address itself — inside the round brackets, or written on its own
-  - tip: Colors every web address. Leave it empty to keep your theme’s color ⏎ - <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored ⏎ - <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on
+  - tip: Colors every web address. Leave it empty to keep your theme’s color ⏎ - <b>On its own</b> — <code>https://example.com</code> or <code>www.example.com</code> is always colored ⏎ - <b>Inside a link</b> — the address in <code>[Docs](https://example.com)</code> is colored only on the line your cursor is on ⏎ - <b>Link text</b> — while Hyperlink target color is empty, <code>Docs</code> takes this color too, on every line
   - старые названия для поиска: «Address color», «URL color», «Link href color»
 - **`link-preview`** — свой блок, рендерер `renderLinkPreview`
 

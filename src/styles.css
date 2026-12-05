@@ -1280,8 +1280,10 @@ body.theme-dark {
 }
 .io-fields__item:hover .io-fields__tools,
 .io-fields__item:focus-within .io-fields__tools,
-.io-fields__item[aria-current="true"] .io-fields__tools { opacity: 1; width: 34px; }
+.io-fields__item[aria-current="true"] .io-fields__tools { opacity: 1; width: 50px; }
 .io-fields__tools .io-icon { width: 16px; height: 20px; padding: 0; font-size: 10px; }
+/* Глаз Field (его пункт «Новое» 2026-10-16): убранный из tagWheel Field приглушён и в покое. */
+.io-fields__item--off .io-fields__name { opacity: 0.45; }
 .io-fields__add {
   margin-top: 4px;
   border-top: 1px solid var(--background-modifier-border);

@@ -21,7 +21,11 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
 
 ## Unreleased
 
-1. 🎨 **The plugin can be enabled in Obsidian mobile.** Commands run from the command palette; tagWheel still needs a keyboard and the settings panel a wide screen
+> [!NOTE]
+> ✨ **1** new thing · 🎨 **1** change you can see
+
+1. ✨ **An eye next to a Field hides it from tagWheel.** Its commands keep working, and one more click brings the Field back
+2. 🎨 **The plugin can be enabled in Obsidian mobile.** Commands run from the command palette; tagWheel still needs a keyboard and the settings panel a wide screen
 
 ## 0.16.4
 

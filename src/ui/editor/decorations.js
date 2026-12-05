@@ -713,13 +713,15 @@ function buildTagVisualLayer(view, plugin) {
             if (from < entry.to && to > entry.from) { taken = true; break; }
           }
           if (taken) continue;
-          if (visuals.hyperlinkTargetColor && link.labelTo > link.labelFrom) {
+          /* Подпись: свой цвет, а пустой — цвет адреса (2026-12-05, 452у); оба пусты — цвет темы. */
+          const labelColor = visuals.hyperlinkTargetColor || visuals.hyperlinkAddressColor;
+          if (labelColor && link.labelTo > link.labelFrom) {
             ranges.push({
               from: line.from + link.labelFrom,
               to: line.from + link.labelTo,
               deco: cmView.Decoration.mark({
                 class: LINK_TARGET_CLASS,
-                attributes: { style: "--io-link-target: " + visuals.hyperlinkTargetColor + ";" },
+                attributes: { style: "--io-link-target: " + labelColor + ";" },
               }),
             });
           }

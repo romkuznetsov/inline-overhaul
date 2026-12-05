@@ -393,7 +393,8 @@ function gripOf(row: StubNode): StubNode {
 
 function arrowsOf(row: StubNode): StubNode[] {
   const tools = all(row, "io-fields__tools")[0];
-  return tools ? tools.children.filter(c => String(c.tagName) === "BUTTON") : [];
+  /* Глаз Field стоит в том же ряду кнопок, стрелкой он не считается. */
+  return tools ? tools.children.filter(c => String(c.tagName) === "BUTTON" && !c.classList.contains("io-eye")) : [];
 }
 
 /** Перетаскивание: взяли за ручку одной строки, бросили на другую. */
@@ -1232,6 +1233,24 @@ function heightBtn(host: StubNode): StubNode {
     "вернувшееся Value несёт ключ hidden");
   ok("глаз Value: прячет и возвращает, у дочернего свой");
 }
+/* ---- глаз Field (его пункт «Новое» 2026-10-16, ответ 2026-12-05: «убрать из tagWheel») ---- */
+{
+  const v = makeView();
+  const statusRow = (): StubNode => rowsOf(v.host).find(r => nameIn(r) === "Status") as StubNode;
+  const eyeOf = (): StubNode => one(statusRow(), "io-eye");
+  assert.equal(eyeOf().getAttribute("aria-label"), "Hide Status from tagWheel. Its commands keep working", "у Field нет глаза");
+  eyeOf().click();
+  const last = v.writes[v.writes.length - 1] as Write;
+  assert.equal(last.reason, "pkm:behavior:order:active:status", "глаз пишет не причиной ряда Active");
+  assert.ok(JSON.stringify(last.patch).includes('"hotkey_only"'),
+    "закрытый глаз не оставил командам работать: " + JSON.stringify(last.patch));
+  assert.ok(statusRow().classList.contains("io-fields__item--off"), "убранный из tagWheel Field не приглушён");
+  assert.equal(eyeOf().getAttribute("aria-label"), "Show Status in tagWheel", "глаз не говорит, что вернёт Field");
+  eyeOf().click();
+  assert.ok(!statusRow().classList.contains("io-fields__item--off"), "второй щелчок не вернул Field");
+  assert.ok(JSON.stringify((v.writes[v.writes.length - 1] as Write).patch).includes('"yes"'), "открытый глаз не вернул Active = Yes");
+  ok("глаз Field: убирает из tagWheel, команды оставляет, второй щелчок возвращает");
+}
 {
   const v = makeView();
   const foot = one(v.host, "io-vals__foot");
@@ -2029,12 +2048,12 @@ function heightBtn(host: StubNode): StubNode {
 {
   const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
   const tools = /\.io-fields__tools \{([\s\S]*?)\n\}/.exec(css);
-  /* В покое места под стрелки нет вовсе (💬 к тесту 1 цикла 127), у рабочей строки — не шире 34px. */
+  /* В покое места под стрелки нет вовсе (💬 к тесту 1 цикла 127), у рабочей строки — не шире 50px: две стрелки и глаз Field по 16px. */
   const width = /width:\s*(\d+)(?:px)?;/.exec(String(tools?.[1]));
   assert.ok(width && Number(width[1]) === 0,
     "в покое строка не держит места под стрелки: имя Field идёт до края");
   const active = /\[aria-current="true"\] \.io-fields__tools \{[^}]*width:\s*(\d+)px/.exec(css);
-  assert.ok(active && Number(active[1]) <= 34,
+  assert.ok(active && Number(active[1]) <= 50,
     "место под стрелки сузилось: вместе с чипом типа они съедали имя Field");
   const icon = /\.io-fields__tools \.io-icon \{([^}]*)\}/.exec(css);
   const iconWidth = /width:\s*(\d+)px/.exec(String(icon?.[1]));
