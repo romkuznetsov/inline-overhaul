@@ -20,10 +20,12 @@
  *   3. **Объём называет прогон, а не документ.** Число в тексте стареет от
  *      первой же правки (У-145), поэтому оно печатается здесь.
  *
- * **Чего эта проверка не делает.** Она не сторожит размер порогом: порог на
- * растущем числе — это порог на чужой машине, и снимать его пришлось бы каждую
- * сессию. Она печатает число и следит за тем, чтобы у переехавшего был **один**
- * дом и живая ссылка.
+ * **Порог размера — нарочно, по просьбе владельца 2026-12-05.** Прежде здесь
+ * стояло «размер порогом не сторожится»; это решение отменено сознательно:
+ * `CLAUDE.md` сокращён до того, что нужно в каждой сессии, всё остальное уехало
+ * в `docs/dev/guide/*.md` по событию, и бюджет 20 000 байт не даёт ему снова
+ * вырасти. Проверка по-прежнему печатает число и следит за тем, чтобы у
+ * переехавшего был **один** дом и живая ссылка.
  */
 
 const assert = require("assert");
@@ -34,9 +36,28 @@ const root = path.resolve(__dirname, "..", "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
 const claude = read("CLAUDE.md");
-/* Полный текст правил переехал в `docs/dev/RULES.md` (Э-4): его ссылки на файлы
-   и уроки проверяются вместе с `CLAUDE.md`, иначе ушли бы из-под проверки. */
-const linked = claude + "\n" + read("docs/dev/RULES.md");
+/* Полный текст правил переехал в `docs/dev/RULES.md` (Э-4), разделы по событию —
+   в `docs/dev/guide/` (2026-12-05): их ссылки на файлы и уроки проверяются вместе
+   с `CLAUDE.md`, иначе ушли бы из-под проверки. */
+const GUIDE = "docs/dev/guide";
+const guideFiles = fs.readdirSync(path.join(root, GUIDE))
+  .filter((n) => n.endsWith(".md")).map((n) => GUIDE + "/" + n);
+assert.ok(guideFiles.length >= 10,
+  "контроль: в " + GUIDE + " нашлось " + guideFiles.length + " файлов — обход смотрит не туда");
+const linked = [claude, read("docs/dev/RULES.md")].concat(guideFiles.map(read)).join("\n");
+
+/* Бюджет входного документа — решение владельца 2026-12-05 (см. шапку). */
+const CLAUDE_BUDGET = 20000;
+const claudeBytes = Buffer.byteLength(claude, "utf8");
+assert.ok(claudeBytes <= CLAUDE_BUDGET,
+  "CLAUDE.md — " + claudeBytes + " байт при бюджете " + CLAUDE_BUDGET
+  + ": новое по событию кладётся в docs/dev/guide/, сюда — строка таблицы");
+
+/* Каждый файл гида назван в таблице `CLAUDE.md` и говорит, когда его открывать. */
+for (const g of guideFiles) {
+  assert.ok(claude.indexOf("`" + g + "`") >= 0, g + ": в CLAUDE.md нет строки таблицы для этого файла");
+  assert.ok(read(g).indexOf("Когда открывать") >= 0, g + ": в файле не сказано, по какому событию его открывать");
+}
 
 /* ---------- 1. у переехавшего один дом, и обе стороны спрошены ---------- */
 
@@ -69,6 +90,22 @@ const MOVED = [
     home: "docs/dev/archive/INDEX.md",
     there: /^\| `docs\/dev\/archive\/OWNER_REMARKS_session1\.md`/m,
   },
+  /* 2026-12-05: разделы, нужные по событию, — в `docs/dev/guide/`, дословно. */
+  ...[
+    ["подробная карта документов", "DOCS_MAP.md", /полторы сотни уроков по разделам/],
+    ["форма заметки тестов", "TESTING_NOTE.md", /Форма карточки теста выписана им самим/],
+    ["прототип и генерация", "PROTOTYPE_AND_GENERATION.md", /функциями целиком по имени/],
+    ["ритм прогонов", "CHECKS_AND_RUNS.md", /Ритм прогонов — его решение 2026-09-21/],
+    ["правила текстов и каталог", "TEXT_RULES.md", /Гейты Г10 и Г17–Г19 проверяют это механически/],
+    ["слой настроек", "SETTINGS_LAYER.md", /Пятнадцать вещей, на которых легко обжечься/],
+    ["модули и карта main.js", "MODULES.md", /Где что лежит после разбора `src\/main\.js`/],
+    ["конфиг и стенды", "CONFIG.md", /Карта чтений собирается, а не вспоминается/],
+    ["ID и имена команд", "COMMANDS.md", /Схема идентификатора — \*\*один модуль\*\*/],
+    ["окружение", "ENVIRONMENT.md", /Heredoc в bash съедает обратные слэши/],
+    ["что не трогать", "DO_NOT_TOUCH.md", /Постоянное разрешение на уборку с нулевым расхождением/],
+    ["отказы", "REFUSALS.md", /Пустой `catch` обязан нести объяснение на своём месте/],
+    ["цикл и общение", "WORK_CYCLE.md", /Вопрос формулируется тем, что человек видит/],
+  ].map(([what, file, re]) => ({ what, gone: re, home: "docs/dev/guide/" + file, there: re })),
 ];
 
 for (const m of MOVED) {
@@ -250,72 +287,48 @@ assert.ok(fs.existsSync(path.join(root, "docs", "dev", "PRD_Settings_Overhaul_v1
  * вместо урока дату этого слова.
  */
 
-/**
- * Разбор раздела правил. Список кончается там, где после пустой строки идёт
- * строка без отступа, не начинающаяся с номера: так за последним правилом
- * остаётся абзац о `tests/gates/phase.txt`, который правилом не является.
- */
-function parseRules(text) {
-  const lines = text.split("\n");
-  let head = -1, tail = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].startsWith("## Проверки")) head = i;
-    if (lines[i].startsWith("## Правила текстов")) { tail = i; break; }
-  }
-  let first = -1;
-  for (let i = head; i < tail; i++) if (/^1\. \*\*/.test(lines[i])) { first = i; break; }
-
-  let last = tail;
-  for (let i = first; i < tail; i++) {
-    if (lines[i].trim() !== "") continue;
-    const next = lines[i + 1];
-    if (next === undefined) continue;
-    if (next.trim() === "") continue;
-    if (/^\s/.test(next)) continue;
-    if (/^\d+\. /.test(next)) continue;
-    last = i;
-    break;
-  }
-
-  const starts = [];
-  for (let i = first; i < last; i++) {
-    const m = lines[i].match(/^(\d+)\. /);
-    if (m) starts.push({ num: Number(m[1]), line: i });
-  }
-  return starts.map((s, k) => {
-    const to = k + 1 < starts.length ? starts[k + 1].line : last;
-    const body = lines.slice(s.line, to).join("\n").trim();
-    return { num: s.num, text: body };
-  });
-}
-
 /*
- * **С 2026-10-03 правило живёт в двух местах** (ревизия, Э-4): полный текст —
- * `docs/dev/RULES.md`, в `CLAUDE.md` — заголовок и номера уроков под тем же
- * номером. Форма и предел длины спрашиваются у полного текста; у заголовков —
- * что они те же самые и в том же порядке. Иначе правило, дописанное в одно
- * место, молча не доехало бы до другого.
+ * **С 2026-12-05 полный список правил живёт только в `docs/dev/RULES.md`**
+ * (по просьбе владельца: входной документ — только то, что нужно в каждой
+ * сессии). В `CLAUDE.md` остаются не больше двенадцати правил одной строкой
+ * `- N — …`, каждое под номером, который есть в `RULES.md`. Чтобы правило не
+ * потерялось из виду, каждый номер обязан стоять в указателе «что делаете →
+ * номера правил» в шапке `RULES.md`, а указатель — ссылаться только на
+ * существующие номера.
  */
 const rulesDoc = read("docs/dev/RULES.md");
 const rules = rulesDoc.split(/\n(?=\d+\. \*\*)/).slice(1)
   .map((t) => ({ num: Number(t.match(/^(\d+)\./)[1]), text: t.trim() }));
-const heads = parseRules(claude);
-const headOf = (t) => (t.match(/^\d+\. \*\*(.+?)\*\*/) || [])[1];
+const ruleNums = new Set(rules.map((r) => r.num));
 
 assert.ok(rules.length > 100,
   "контроль: правил разобрано " + rules.length + " — разбор читает не тот раздел");
-assert.deepStrictEqual(heads.map((r) => r.num), rules.map((r) => r.num),
-  "номера правил в CLAUDE.md и в docs/dev/RULES.md разошлись — правило дописано в одно место");
-const headDiff = heads.filter((h, i) => headOf(h.text) !== headOf(rules[i].text)).map((h) => h.num);
-assert.deepStrictEqual(headDiff, [],
-  "заголовки этих правил в CLAUDE.md и docs/dev/RULES.md разные: " + headDiff.join(", "));
-const multiLine = heads.filter((h) => h.text.indexOf("\n") >= 0).map((h) => h.num);
-assert.deepStrictEqual(multiLine, [],
-  "в CLAUDE.md вернулся полный текст правил — там живёт заголовок одной строкой: " + multiLine.join(", "));
-const headNoSource = heads.filter((h) => !/У-\d+/.test(h.text)
-  && !/(его слово|его решение)[^.]{0,40}20\d\d-\d\d-\d\d/.test(h.text)).map((h) => h.num);
-assert.deepStrictEqual(headNoSource, [],
-  "у заголовков этих правил в CLAUDE.md нет ни урока, ни даты его слова: " + headNoSource.join(", "));
+assert.strictEqual(ruleNums.size, rules.length, "в docs/dev/RULES.md номер правила повторяется");
+
+assert.ok(!/^\d+\. \*\*/m.test(claude),
+  "в CLAUDE.md вернулся список правил с заголовками — его дом docs/dev/RULES.md");
+const kept = [...claude.matchAll(/^- (\d+) — /gm)].map((m) => Number(m[1]));
+assert.ok(kept.length >= 5 && kept.length <= 12,
+  "в CLAUDE.md правил одной строкой " + kept.length + " — нужно от 5 до 12 (контроль разбора и бюджет)");
+const keptUnknown = kept.filter((n) => !ruleNums.has(n));
+assert.deepStrictEqual(keptUnknown, [],
+  "CLAUDE.md называет правила, которых нет в docs/dev/RULES.md: " + keptUnknown.join(", "));
+
+const indexEnd = rulesDoc.search(/\n\d+\. \*\*/);
+const indexTable = rulesDoc.slice(0, indexEnd).split("\n").filter((l) => /^\| [^-|]/.test(l));
+const indexed = new Set();
+for (const row of indexTable) {
+  const cells = row.split("|");
+  for (const m of (cells[2] || "").matchAll(/\d+/g)) indexed.add(Number(m[0]));
+}
+assert.ok(indexed.size > 100,
+  "контроль: в указателе RULES.md найдено " + indexed.size + " номеров — разбор смотрит не туда");
+const indexUnknown = [...indexed].filter((n) => !ruleNums.has(n));
+assert.deepStrictEqual(indexUnknown, [],
+  "указатель RULES.md называет номера, которых нет: " + indexUnknown.join(", "));
+const notIndexed = rules.map((r) => r.num).filter((n) => !indexed.has(n));
+assert.deepStrictEqual(notIndexed, [],
+  "этих правил нет в указателе «что делаете → номера правил» в docs/dev/RULES.md: " + notIndexed.join(", "));
 
 const OWNER_WORD = /(его слово|его решение)[^.]{0,40}20\d\d-\d\d-\d\d/;
 const noSource = rules
@@ -338,19 +351,15 @@ const longest = rules.reduce((a, b) => (b.text.length > a.text.length ? b : a));
 
 /* ---------- 6. объём называет прогон ---------- */
 
-const sizes = [
-  ["CLAUDE.md", claude.length],
-  ["docs/dev/Z3_EXCEPTIONS.md", read("docs/dev/Z3_EXCEPTIONS.md").length],
-  ["docs/dev/BROWSER_GATE.md", read("docs/dev/BROWSER_GATE.md").length],
-  ["docs/dev/archive/INDEX.md", read("docs/dev/archive/INDEX.md").length],
-];
+const sizes = ["docs/dev/Z3_EXCEPTIONS.md", "docs/dev/BROWSER_GATE.md", "docs/dev/archive/INDEX.md"]
+  .concat(guideFiles).map((f) => [f, read(f).length]);
 
-console.log("ok: читается целиком каждую сессию — " + claude.length + " знаков; "
-  + "по событию: " + sizes.slice(1).map((s) => s[0] + " " + s[1]).join(", "));
-console.log("ok: путей в CLAUDE.md и docs/dev/RULES.md " + seen.size + ", все ведут в существующие файлы; "
+console.log("ok: читается целиком каждую сессию — CLAUDE.md " + claudeBytes + " байт ("
+  + claude.length + " знаков, " + claude.split("\n").length + " строк) при бюджете " + CLAUDE_BUDGET + " байт");
+console.log("ok: по событию: " + sizes.map((s) => s[0] + " " + s[1]).join(", "));
+console.log("ok: путей в CLAUDE.md, docs/dev/RULES.md и docs/dev/guide/ " + seen.size + ", все ведут в существующие файлы; "
   + "ссылок на уроки " + usedLessons.size + " из " + haveLessons.size + ", все разрешаются; "
   + "переездов с двусторонней сверкой " + MOVED.length);
-console.log("ok: правил " + rules.length + "; заголовки в CLAUDE.md — "
-  + heads.reduce((sum, r) => sum + r.text.length, 0) + " знаков, полный текст в docs/dev/RULES.md — "
-  + rulesChars + " знаков; самое длинное — "
+console.log("ok: правил " + rules.length + ", все в указателе RULES.md; в CLAUDE.md одной строкой — " + kept.length
+  + "; полный текст в docs/dev/RULES.md — " + rulesChars + " знаков; самое длинное — "
   + longest.num + " на " + longest.text.length + " при пороге " + RULE_CAP);
