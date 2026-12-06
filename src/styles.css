@@ -4184,3 +4184,25 @@ select.io-select { background-color: var(--background-modifier-form-field); padd
   white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--text-faint);
 }
 .io-vals__head > div:has(> .io-help[aria-expanded="true"]) > span, .io-tablehead > div:has(> .io-help[aria-expanded="true"]) > span, .io-cmd__head > div:has(> .io-help[aria-expanded="true"]) > span { color: var(--text-accent); text-decoration-color: currentColor; }
+
+/*
+ * Полоса у клавиатуры (мобильные, шаг 1): `src/ui/mobile_bar.js`. Вид — принятый макет 2026-12-06:
+ * полоса 52 px, кнопки 44 на 44. Отступ от нижнего края ставит код замером; своих цветов нет, всё от темы.
+ */
+.io-mobilebar {
+  position: fixed; left: 0; right: 0; bottom: var(--io-mobilebar-bottom, 0px); z-index: var(--layer-cover);
+  display: flex; align-items: center; justify-content: space-around; height: 52px; box-sizing: content-box;
+  background: var(--background-secondary); border-top: 1px solid var(--background-modifier-border);
+}
+.io-mobilebar[hidden] { display: none; }
+.io-mobilebar--edge { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.io-mobilebar .io-mobilebar__btn {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
+  display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent); color: var(--text-accent);
+}
+.io-mobilebar .io-mobilebar__btn:active { background: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
+.io-mobilebar__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.io-mobilebar__btn .io-mobilebar__fill { fill: currentColor; stroke: none; }
+/* Заметка кончается над полосой: последняя строка и каретка под неё не уходят. */
+body.io-mobilebar-on .workspace-leaf-content[data-type="markdown"] { padding-bottom: 52px; }

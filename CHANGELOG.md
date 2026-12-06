@@ -19,6 +19,10 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
      нумерация сквозная через все разделы версии. Держит форму
      `tests/regression/release_notes_tests.js`. -->
 
+## Unreleased
+
+1. ✨ **A toolbar above the keyboard on phones and tablets.** Two buttons open `tagWheel Left` and `tagWheel Right`; `Mobile toolbar` on the **General** tab turns it off
+
 ## 0.17.0
 
 _2026-12-05 · [all changes since 0.16.4](https://github.com/romkuznetsov/inline-overhaul/compare/0.16.4...0.17.0)_

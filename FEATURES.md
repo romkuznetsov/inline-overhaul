@@ -268,7 +268,7 @@ Commands that come from your setup:
 
 ## What it does not do
 
-- **Mobile is not finished.** The plugin can be enabled in Obsidian mobile and its commands run from the command palette, but tagWheel still needs a keyboard and the settings panel a wide screen.
+- **Mobile is not finished.** The plugin can be enabled in Obsidian mobile, its commands run from the command palette, and its own toolbar above the keyboard opens tagWheel. Choosing in tagWheel still needs a keyboard, and the settings panel a wide screen.
 - **No translation ships.** The language folder holds one file, `default.js`. A language appears when you put a file next to it.
 - **It is a public beta.** Back up your vault before installing or updating, and try Transform on notes you can afford to lose: it writes real files.
 - **It syncs nothing.** No account, no server, no telemetry, no network requests.
