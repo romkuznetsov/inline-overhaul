@@ -52,6 +52,17 @@ The plugin has four parts, and each turns off on its own.
 - With `Visual` off the editor goes back to your theme's look. The tagWheel colors stay, because the panel needs them to stay readable.
 - Each part also has a command, `Toggle <module> module`.
 
+### Mobile
+
+On a phone or a tablet the plugin shows its own toolbar above the on-screen keyboard. On a computer it never shows.
+
+| Control | What it does | Default |
+|---|---|---|
+| `Mobile toolbar` | Shows the plugin buttons above the keyboard while you edit a note | on |
+
+- The toolbar stands above the Obsidian toolbar and does not replace it. With the keyboard hidden it sits at the bottom of the screen.
+- Its two buttons open `tagWheel Left` and `tagWheel Right`.
+
 See it in motion: [Modules](SHOWCASE.md#modules).
 
 ## Keyboard

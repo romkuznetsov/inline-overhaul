@@ -132,7 +132,7 @@ See it in motion: [Visual](docs/SHOWCASE.md#visual).
 > [!WARNING]
 > This is a public beta. Back up your vault before installing or updating, and try important workflows on notes you can afford to lose.
 
-You need Obsidian **1.13.0** or newer. Mobile support is unfinished: you can enable the plugin in Obsidian mobile, but tagWheel still needs a keyboard and the settings panel a wide screen.
+You need Obsidian **1.13.0** or newer. Mobile support is unfinished: you can enable the plugin in Obsidian mobile and open tagWheel from its toolbar above the keyboard, but choosing in tagWheel still needs a keyboard and the settings panel a wide screen.
 
 **With BRAT**
 

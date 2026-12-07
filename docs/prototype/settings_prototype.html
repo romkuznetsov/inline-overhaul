@@ -2153,6 +2153,18 @@ const SCHEMA = [
       tip:"Looks only: your notes keep exactly the same text, and other apps show it plain\n- <b>On</b> — tag colors, Bars and the rest of the Visual tab show while you write\n- <b>Off</b> — the editor goes back to your theme’s look. The tagWheel colors stay, because the panel needs them to stay readable" }
   ]
 },
+/* Полоса у клавиатуры (мобильные, шаг 1): его выбор 2026-12-06 — «показывается на телефоне и на любом
+   планшете, снимается выключателем в настройках». Галочки по кнопкам придут сюда же (шаг 4). */
+{
+  id: "mobile", tab: "general", order: 300, heading: "Mobile",
+  intro: "On a phone or a tablet the plugin shows its own toolbar above the on-screen keyboard. On a computer it never shows",
+  tip: "The toolbar is a row of plugin buttons for your thumb\n- It shows while a note is open for editing: above the keyboard, or at the bottom of the screen when the keyboard is hidden\n- It stands above the Obsidian toolbar and does not replace it",
+  items: [
+    { kind:"toggle", id:"mobile-toolbar", path:"general.mobile.toolbar", default:true,
+      name:"Mobile toolbar", desc:"Show the plugin buttons above the keyboard on a phone or a tablet",
+      tip:"- <b>On</b> — the toolbar shows on a phone or a tablet while you edit a note\n- <b>Off</b> — no toolbar. The commands still work from the command palette and the Obsidian toolbar\nOn a computer the toolbar never shows, whatever this switch says" }
+  ]
+},
 {
   id: "help", tab: "general", order: 100, heading: "Help",
   intro: "The language of the panel, where to start, and how much help you want along the way",
