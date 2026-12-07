@@ -209,6 +209,12 @@ const PANEL_INJECTIONS = {
     find: "    var from = c.span ? c.span.from : c.caretCh\n    var to = c.span ? c.span.to : c.caretCh\n    var lo = 0",
     replace: "    var from = line.length\n    var to = line.length\n    var lo = 0",
   },
+  /* Палец панель не двигает: свайп считается, а шагов нет (мобильные, шаг 2). */
+  "touch-silent": {
+    file: "src/ui/tagwheel_touch.js",
+    find: "        want = Math.round((py - segY) / ROW);",
+    replace: "        want = 0;",
+  },
   "scroller-silent": {
     file: "src/ui/tagwheel_scroller_overlay.js",
     find: "function getAnchorRect(editor, lineNumber, controlLine) {\n  try {",

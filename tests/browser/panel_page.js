@@ -38,6 +38,7 @@ const panelMask = require("../../src/ui/editor/panel_mask.js");
 const runtime = require("../../src/pkm_runtime_v2.js");
 const panelBench = require("../harness/panel_bench.js");
 const optionKeys = require("../../src/core/pkm_option_keys.js");
+const tagwheelTouch = require("../../src/ui/tagwheel_touch.js");
 
 /* Посчитано в Node сборкой страницы: конфиг фикстуры после `migrateConfig`,
    текст правил и ключи рантайма. Своей копии этих правил у страницы нет. */
@@ -183,6 +184,62 @@ window.__ioPanelKey = async function (key) {
   }));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return window.__ioPanelProbe();
+};
+
+/*
+ * tagWheel пальцем (мобильные, шаг 2): жесты ставит настоящий модуль плагина,
+ * подделаны только платформа («это телефон») и подписка на события.
+ */
+tagwheelTouch.mountTagWheelTouch({
+  registerDomEvent: (target, name, fn, opts) => target.addEventListener(name, fn, opts),
+  register: () => {},
+}, { Platform: { isMobile: true } });
+
+/**
+ * Жест пальцем по строке панели: настоящие `TouchEvent` на узле строки.
+ * `path` — смещения от середины строки; одна точка — касание. Ответ — замер и
+ * то, было ли погашено листание заметки (`preventDefault` у `touchmove`).
+ */
+window.__ioPanelSwipe = async function (path, clearOfScroller) {
+  const st = window.__tagWheelState || null;
+  const el = lineEl(st ? Number(st.lineNumber) : 0);
+  const box = el.getBoundingClientRect();
+  let x0 = box.left + Math.min(box.width / 2, 200);
+  let y0 = (box.top + box.bottom) / 2;
+  if (clearOfScroller) {
+    /*
+     * Касание «в заметке» обязано попасть мимо коробок Scroller: на другом
+     * шрифте строка переносится, и её середина оказывается под нижней коробкой
+     * (так упал прогон на GitHub). Точка ищется по редактору, а не назначается.
+     */
+    const area = view.dom.getBoundingClientRect();
+    const boxes = Array.prototype.map.call(document.querySelectorAll(".io-twscroller--shown"), (b) => b.getBoundingClientRect());
+    const free = (x, y) => !boxes.some((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2);
+    let found = false;
+    for (let y = area.top + 4; y < area.bottom - 2 && !found; y += 6) {
+      for (let x = area.left + 30; x < area.right - 30 && !found; x += 20) {
+        if (free(x, y)) { x0 = x; y0 = y; found = true; }
+      }
+    }
+    if (!found) throw new Error("в редакторе нет точки мимо коробок Scroller");
+  }
+  const fire = (type, dx, dy) => {
+    const touch = new window.Touch({ identifier: 1, target: el, clientX: x0 + dx, clientY: y0 + dy });
+    const ended = type === "touchend";
+    const ev = new window.TouchEvent(type, {
+      bubbles: true, cancelable: true,
+      touches: ended ? [] : [touch], targetTouches: ended ? [] : [touch], changedTouches: [touch],
+    });
+    el.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  };
+  fire("touchstart", path[0][0], path[0][1]);
+  let movePrevented = true;
+  for (const p of path.slice(1)) movePrevented = fire("touchmove", p[0], p[1]) && movePrevented;
+  const last = path[path.length - 1];
+  fire("touchend", last[0], last[1]);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return { ...window.__ioPanelProbe(), movePrevented };
 };
 
 /**

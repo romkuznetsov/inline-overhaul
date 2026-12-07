@@ -405,6 +405,7 @@ function buildPkmCommandDefs(serializePkmOrderForMacro, serializeDateRuntimeConf
 
   defs.push({
     id: "open-tagwheel-left",
+    icon: "io-tagwheel-left",
     name: __commandIds.commandName("open-tagwheel-left"),
     v2Command: "tagWheel",
     makeSettings: (cfgInner) => ({
@@ -418,6 +419,7 @@ function buildPkmCommandDefs(serializePkmOrderForMacro, serializeDateRuntimeConf
   });
   defs.push({
     id: "open-tagwheel-right",
+    icon: "io-tagwheel-right",
     name: __commandIds.commandName("open-tagwheel-right"),
     v2Command: "tagWheel",
     makeSettings: (cfgInner) => ({

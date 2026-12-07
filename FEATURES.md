@@ -129,6 +129,7 @@ tagWheel opens over the line you are on. Arrow keys move between Fields and thei
 - **A selection.** Start it with lines selected and the selection stays; `Line for a selection` picks the top line, the bottom one, or where you finished selecting.
 - **Write-back by difference.** Only what changed is written, checked against Obsidian's own undo history in the test suite, keystroke by keystroke.
 - **Look.** Colors for the panel and its Fields, tag markers on or off, and a Scroller of neighbor Values.
+- **On a phone or a tablet.** Swipe up or down on the note to change the Value and sideways to change the Field, in one gesture if you like. Tap a Scroller row to pick that Value; tap anywhere else in the note to write the line. To open tagWheel, add `tagWheel Left` and `tagWheel Right` once to the toolbar above the keyboard: app settings → **Toolbar**.
 
 > [!NOTE]
 > While tagWheel is open it holds its strip in the text of the note. Undo steps that wrote those Values collapse across that gap, so a run of `Ctrl+Z` after a session can land on a line that never existed. Keeping the other Block in sight removes the case where only that Block was filled.
@@ -268,7 +269,7 @@ Commands that come from your setup:
 
 ## What it does not do
 
-- **Mobile is not finished.** The plugin can be enabled in Obsidian mobile, its commands run from the command palette, and its own toolbar above the keyboard opens tagWheel. Choosing in tagWheel still needs a keyboard, and the settings panel a wide screen.
+- **Mobile is not finished.** tagWheel works by touch and its commands have icons for the toolbar above the keyboard, but the other commands run only from the command palette and the settings panel needs a wide screen.
 - **No translation ships.** The language folder holds one file, `default.js`. A language appears when you put a file next to it.
 - **It is a public beta.** Back up your vault before installing or updating, and try Transform on notes you can afford to lose: it writes real files.
 - **It syncs nothing.** No account, no server, no telemetry, no network requests.

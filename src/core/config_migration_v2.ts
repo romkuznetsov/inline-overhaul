@@ -406,8 +406,6 @@ export const ROUTES: ReadonlyMap<string, Route> = new Map<string, Route>([
   keepV2("general.help.showCallouts"),
   /* Язык панели (10.13.38): пары в v1 нет, иначе `_unmigrated`. */
   keepV2("general.language"),
-  /* Полоса у клавиатуры (мобильные, шаг 1): пары в v1 нет, умолчание — схема. */
-  keepV2("general.mobile.toolbar"),
   keepV2("advanced.newSettingsPane"),
   /* Подпись id в подсказках (10.13.5): пары в v1 нет, маршрут — против `_unmigrated`. */
   keepV2("advanced.showSettingIds"),

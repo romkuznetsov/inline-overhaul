@@ -12,7 +12,7 @@ python tests/prototype/update_prd.py
 
 | # | Вкладка | Тумблер модуля | Групп | Настроек | Своих блоков |
 |---|---------|----------------|-------|----------|--------------|
-| 1 | General | — | 5 | 10 | 2 |
+| 1 | General | — | 4 | 9 | 2 |
 | 2 | Keyboard | — | 4 | 16 | 8 |
 | 3 | Navigation | `features.navigation.enabled` | 5 | 28 | 5 |
 | 4 | Tags & PKM | `features.pkm.enabled` | 7 | 24 | 5 |
@@ -31,7 +31,6 @@ python tests/prototype/update_prd.py
 | 10 | `general-intro` | Before you start | — | — | `general.help.showCallouts` |
 | 100 | `help` | Help | The language of the panel, where to start, and how much help you want along the way | да | — |
 | 200 | `modules` | Modules | The plugin has four separate parts. Turn off the ones you don’t want, and they stop adding commands and stop touching your notes | да | — |
-| 300 | `mobile` | Mobile | On a phone or a tablet the plugin shows its own toolbar above the on-screen keyboard. On a computer it never shows | да | — |
 
 **Keyboard** (`keyboard`)
 
@@ -207,16 +206,6 @@ _Tip:_ Each part turns on and off on its own ⏎ - <b>On</b> — its commands an
 - **Visual** — `module-visual`, `toggle`, path `features.visual.enabled`, default `true`
   - desc: Customize and beautify your inline text with tag colors, Bars and much more
   - tip: Looks only: your notes keep exactly the same text, and other apps show it plain ⏎ - <b>On</b> — tag colors, Bars and the rest of the Visual tab show while you write ⏎ - <b>Off</b> — the editor goes back to your theme’s look. The tagWheel colors stay, because the panel needs them to stay readable
-
-#### Mobile — `mobile` (вкладка `general`)
-
-_Intro:_ On a phone or a tablet the plugin shows its own toolbar above the on-screen keyboard. On a computer it never shows
-
-_Tip:_ The toolbar is a row of plugin buttons for your thumb ⏎ - It shows while a note is open for editing: above the keyboard, or at the bottom of the screen when the keyboard is hidden ⏎ - It stands above the Obsidian toolbar and does not replace it
-
-- **Mobile toolbar** — `mobile-toolbar`, `toggle`, path `general.mobile.toolbar`, default `true`
-  - desc: Show the plugin buttons above the keyboard on a phone or a tablet
-  - tip: - <b>On</b> — the toolbar shows on a phone or a tablet while you edit a note ⏎ - <b>Off</b> — no toolbar. The commands still work from the command palette and the Obsidian toolbar ⏎ On a computer the toolbar never shows, whatever this switch says
 
 #### Before you start — `keyboard-intro` (вкладка `keyboard`)
 
@@ -1301,7 +1290,6 @@ _Tip:_ Each row is one tag. You set the bubble color, the text color, and whethe
 | `general.help.showCallouts` | toggle | `true` |
 | `general.help.showTips` | toggle | `true` |
 | `general.language` | dropdown | `en` |
-| `general.mobile.toolbar` | toggle | `true` |
 | `navigation.jumpToHeader.centerCursor` | toggle | `true` |
 | `navigation.jumpToHeader.edgeMode` | dropdown | `start-end` |
 | `navigation.jumpToHeader.enabled` | toggle | `true` |
