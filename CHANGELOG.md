@@ -6,23 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Release dates are ISO 8601, `YYYY-MM-DD`.
 
-<!-- Сделанное между выпусками копится в `## Unreleased`; в коммите выпуска раздел
-     переименовывается в номер версии, и под заголовок встаёт строка с датой и
-     ссылкой на сравнение. Сборка `## Unreleased` намеренно пропускает: у него нет
-     номера, с которым его можно сравнить.
+<!-- Сделанное между выпусками копится в `## Unreleased
 
-     ЗАГОЛОВОК ВЕРСИИ — ОДНО СЛОВО, без скобок и без даты в самой строке.
-     `tools/build/gen_release_notes.js` ищет `^##\s+(\S+)\s*$`, и формат Keep a
-     Changelog с датой в заголовке сломал бы сборку.
+## 0.18.1
 
-     Форма пункта — его слово 2026-09-19: нумерованный, в одну строку, лаконичный,
-     нумерация сквозная через все разделы версии. Держит форму
-     `tests/regression/release_notes_tests.js`. -->
+_2026-12-07 · [all changes since 0.18.0](https://github.com/romkuznetsov/inline-overhaul/compare/0.18.0...0.18.1)_
 
-## Unreleased
+> [!NOTE]
+> 🐛 **2** bug fixes
 
-1. ✨ **tagWheel works by touch.** With tagWheel open, swipe up or down on the note to change the Value and sideways to change the Field; tap a Scroller row to pick it, tap the note to write the line
-2. 🎨 **The plugin's own toolbar is gone.** `tagWheel Left` and `tagWheel Right` now have icons: add them once to the toolbar above the keyboard
+1. 🐛 **tagWheel answers to touch.** With tagWheel open, a swipe up or down on the note changes the Value and a swipe sideways changes the Field, instead of scrolling the note; tap a Scroller row to pick it, tap the note to write the line
+2. 🐛 **The tagWheel buttons belong to the toolbar above the keyboard.** The plugin's own bar is gone; `tagWheel Left` and `tagWheel Right` have icons, add them once in the app settings under **Toolbar**
 
 ## 0.18.0
 
