@@ -200,12 +200,29 @@ tagwheelTouch.mountTagWheelTouch({
  * `path` — смещения от середины строки; одна точка — касание. Ответ — замер и
  * то, было ли погашено листание заметки (`preventDefault` у `touchmove`).
  */
-window.__ioPanelSwipe = async function (path) {
+window.__ioPanelSwipe = async function (path, clearOfScroller) {
   const st = window.__tagWheelState || null;
   const el = lineEl(st ? Number(st.lineNumber) : 0);
   const box = el.getBoundingClientRect();
-  const x0 = box.left + Math.min(box.width / 2, 200);
-  const y0 = (box.top + box.bottom) / 2;
+  let x0 = box.left + Math.min(box.width / 2, 200);
+  let y0 = (box.top + box.bottom) / 2;
+  if (clearOfScroller) {
+    /*
+     * Касание «в заметке» обязано попасть мимо коробок Scroller: на другом
+     * шрифте строка переносится, и её середина оказывается под нижней коробкой
+     * (так упал прогон на GitHub). Точка ищется по редактору, а не назначается.
+     */
+    const area = view.dom.getBoundingClientRect();
+    const boxes = Array.prototype.map.call(document.querySelectorAll(".io-twscroller--shown"), (b) => b.getBoundingClientRect());
+    const free = (x, y) => !boxes.some((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2);
+    let found = false;
+    for (let y = area.top + 4; y < area.bottom - 2 && !found; y += 6) {
+      for (let x = area.left + 30; x < area.right - 30 && !found; x += 20) {
+        if (free(x, y)) { x0 = x; y0 = y; found = true; }
+      }
+    }
+    if (!found) throw new Error("в редакторе нет точки мимо коробок Scroller");
+  }
   const fire = (type, dx, dy) => {
     const touch = new window.Touch({ identifier: 1, target: el, clientX: x0 + dx, clientY: y0 + dy });
     const ended = type === "touchend";

@@ -376,7 +376,7 @@ async function main() {
     /* ---- Касание в заметке применяет и закрывает, как `Enter` (шаг 2) ---- */
     const tapped = await page.evaluate(async () => {
       await window.__ioPanelOpen("left", 0);
-      return window.__ioPanelSwipe([[0, 0]]);
+      return window.__ioPanelSwipe([[0, 0]], true);
     });
     if (tapped.active) bad("касание в заметке панель не закрыло");
 
