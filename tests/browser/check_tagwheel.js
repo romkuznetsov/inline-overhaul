@@ -83,6 +83,31 @@ async function main() {
         + "» — нажатие до панели не доезжает");
     }
 
+    /*
+     * ---- 3а. Палец делает то же, что стрелка (мобильные, шаг 2) --------
+     * Его слова с iPhone: «при открытии tagwheel скроллинг перемещает экран,
+     * вместо того, чтобы изменять values и fields». Свайп вниз на ряд — шаг
+     * значения, как `ArrowUp`; обратно — прежний вид; листание погашено.
+     */
+    const swipedDown = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [0, 12], [0, 42]]));
+    if (!swipedDown.active) bad("после свайпа сессия закрылась");
+    if (swipedDown.lineDrawn === stepped.lineDrawn) {
+      bad("свайп вниз значение не сменил: «" + swipedDown.lineDrawn + "»");
+    }
+    if (!swipedDown.movePrevented) bad("при открытой панели свайп листает заметку: `touchmove` не погашен");
+    const swipedBack = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [0, -12], [0, -42]]));
+    if (swipedBack.lineDrawn !== stepped.lineDrawn) {
+      bad("свайп вверх не вернул значение: «" + swipedBack.lineDrawn + "» вместо «" + stepped.lineDrawn + "»");
+    }
+    const swipedSide = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [12, 0], [40, 0]]));
+    if (swipedSide.activeFieldId === swipedBack.activeFieldId) {
+      bad("свайп вбок поле не сменил: активно всё то же `" + swipedSide.activeFieldId + "`");
+    }
+    const swipedSideBack = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [-12, 0], [-40, 0]]));
+    if (swipedSideBack.activeFieldId !== swipedBack.activeFieldId || swipedSideBack.lineDrawn !== stepped.lineDrawn) {
+      bad("свайп вбок и обратно не вернул панель: «" + swipedSideBack.lineDrawn + "»");
+    }
+
     /* ---- 4. Оверлей скроллера нарисован и стоит у своей строки --------- */
     const box = stepped.overlayBox;
     if (!box || !(box.width > 0 && box.height > 0)) {
@@ -347,6 +372,13 @@ async function main() {
         bad("`Ctrl+Z` после custom block вернул «" + custom.undone.doc + "», а не исходную строку");
       }
     }
+
+    /* ---- Касание в заметке применяет и закрывает, как `Enter` (шаг 2) ---- */
+    const tapped = await page.evaluate(async () => {
+      await window.__ioPanelOpen("left", 0);
+      return window.__ioPanelSwipe([[0, 0]]);
+    });
+    if (tapped.active) bad("касание в заметке панель не закрыло");
 
     if (pageErrors.length) bad("страница ругается: " + pageErrors.slice(0, 3).join(" ;; "));
 

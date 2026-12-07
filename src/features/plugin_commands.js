@@ -10,6 +10,18 @@
  */
 
 const { Modal, Notice } = require("obsidian");
+const __tagwheelTouch = require("../ui/tagwheel_touch.js");
+
+/*
+ * Значки команд `tagWheel Left` и `tagWheel Right` (принятый макет): рамка с
+ * закрашенной левой или правой третью. Поле значка Obsidian — 100 на 100.
+ */
+const tagwheelIcon = (/** @type {string} */ fill) => '<g transform="scale(4.1667)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+  + '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="' + fill + '" fill="currentColor" stroke="none"/></g>';
+const TAGWHEEL_ICONS = [
+  ["io-tagwheel-left", tagwheelIcon("M9 5H6a3 3 0 00-3 3v8a3 3 0 003 3h3z")],
+  ["io-tagwheel-right", tagwheelIcon("M15 5h3a3 3 0 013 3v8a3 3 0 01-3 3h-3z")],
+];
 /* `isolateHistory` — с того экземпляра, где история редактора: Obsidian отдаёт
  * плагинам свой `@codemirror/commands` (`app.js` 1.13.7, `c4`). */
 const cmCommands = require("@codemirror/commands");
@@ -290,6 +302,8 @@ function registerPkm(plugin) {
     plugin.addCommand({
       id,
       name,
+      /* Значок есть у команд tagWheel: с ним команду ставят в панель Obsidian над клавиатурой. */
+      ...(d.icon ? { icon: d.icon } : {}),
       callback: async () => {
         if (textCommandBlocked(plugin)) return;
         /* Вставка блока снимается изнутри своего блока кода (6.3, стенд `command-field-block`): охрана кода её не держит. */
@@ -309,6 +323,7 @@ function registerPkm(plugin) {
           }
           const macroSettings = fresh.makeSettings(cfg);
           await runPkmRuntime(plugin, fresh.v2Command, cfg, macroSettings);
+          if (fresh.v2Command === "tagWheel") __tagwheelTouch.hideKeyboardForSession();
         }, { codeOk: !!own && own.id === "block" });
       },
     });
@@ -609,6 +624,7 @@ function closeTagWheelSession() {
 }
 
 module.exports = {
+  TAGWHEEL_ICONS,
   textCommandBlocked,
   closeTagWheelSession,
   openTagWheelSession,

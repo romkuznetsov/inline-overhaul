@@ -9,7 +9,7 @@
  * разработчика не роняет плагин; не собралась панель — плагин без вкладки.
  */
 
-const { Modal, Notice, Component, MarkdownRenderer, Platform, MarkdownView } = require("obsidian");
+const { Modal, Notice, Component, MarkdownRenderer, Platform, addIcon } = require("obsidian");
 const cmState = require("@codemirror/state");
 
 const __commandIds = require("./command_ids.js");
@@ -21,7 +21,7 @@ const __editorStyles = require("../ui/editor/styles.js");
 const __pkmOrderConfig = require("../core/pkm_order_config.js");
 const __pluginCommands = require("./plugin_commands.js");
 const __linkValueRename = require("./link_value_rename.js");
-const __mobileBar = require("../ui/mobile_bar.js");
+const __tagwheelTouch = require("../ui/tagwheel_touch.js");
 const __releaseNotes = require("./release_notes.js");
 const __settingsAutosave = require("./settings_autosave.js");
 const __sharedUtils = require("../core/shared_utils.js");
@@ -172,6 +172,8 @@ async function load(plugin) {
     }
   }
 
+  /* Значки команд tagWheel — до регистрации команд: по ним команду находят в панели Obsidian над клавиатурой. */
+  if (typeof addIcon === "function") __pluginCommands.TAGWHEEL_ICONS.forEach(([id, svg]) => addIcon(id, svg));
   plugin.registerCommands();
   noticeCommandIdsChanged(plugin);
   /*
@@ -201,8 +203,8 @@ async function load(plugin) {
   plugin.register(__configWrite.followDevLogOnStore(plugin));
   /* Value-ссылка идёт за переименованной заметкой (`В-238`). */
   __linkValueRename.followNoteRenames(plugin);
-  /* Полоса у клавиатуры: только телефон и планшет, на ПК не ставится. */
-  __mobileBar.mountMobileBar(plugin, { Platform, MarkdownView, commandName: __commandIds.commandName });
+  /* tagWheel пальцем: только телефон и планшет, на ПК не ставится. */
+  __tagwheelTouch.mountTagWheelTouch(plugin, { Platform });
 
   const devEnabled = !!(readCfgPath(plugin.getConfig && plugin.getConfig(), "advanced.devMode.enabled") === true);
   if (devEnabled) {

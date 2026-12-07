@@ -933,11 +933,10 @@ viewState.fieldOrder.expanded            ← ui.orderShow* и внутренне
 | удалено | R:1628 | `Execution Backend` | `DELETE` (Р7, единственное значение) | — |
 | удалено | R:1558 | `Flush Settings Now` | `DELETE` (Р7) | — |
 
-### Пути, которых не было в описи v1.0 (101)
+### Пути, которых не было в описи v1.0 (100)
 
 | путь | настройка | группа |
 |------|-----------|--------|
-| `general.mobile.toolbar` | Mobile toolbar (`mobile-toolbar`) | Mobile |
 | `general.language` | Language (`ui-language`) | Help |
 | `general.help.showCallouts` | Show callouts (`show-callouts`) | Help |
 | `general.help.showTips` | Show tips (`show-tips`) | Help |

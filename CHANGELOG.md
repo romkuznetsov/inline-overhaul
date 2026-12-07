@@ -21,6 +21,9 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
 
 ## Unreleased
 
+1. ✨ **tagWheel works by touch.** With tagWheel open, swipe up or down on the note to change the Value and sideways to change the Field; tap a Scroller row to pick it, tap the note to write the line
+2. 🎨 **The plugin's own toolbar is gone.** `tagWheel Left` and `tagWheel Right` now have icons: add them once to the toolbar above the keyboard
+
 ## 0.18.0
 
 _2026-12-07 · [all changes since 0.17.0](https://github.com/romkuznetsov/inline-overhaul/compare/0.17.0...0.18.0)_
