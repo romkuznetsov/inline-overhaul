@@ -401,6 +401,24 @@
   padding: 8px max(var(--size-4-8), var(--setting-group-center-offset, 0px)) 0;
   background: var(--background-primary);
 }
+/*
+ * Телефон (0.18.0). Шапка настроек Obsidian там плавающая: `.modal-header`
+ * лежит поверх страницы (`position: absolute`, высота `--modal-header-height`),
+ * а место под неё платформа оставляет верхним отступом прокрутки
+ * (`.is-phone .modal.mod-sidebar-layout .modal-content .vertical-tab-content`,
+ * `app.css` 1.15.1). У нас над прокруткой стоит своя полоса, и этот отступ
+ * оказывался под ней: полоса уезжала под шапку, а между ней и первым блоком
+ * ширилась пустота в 76 точек. Отступ шапки переезжает на полосу, у прокрутки
+ * остаются обычные 16. Селектор длиннее платформенного, чтобы порядок листов
+ * ничего не решал; число берётся из её переменной, своей высоты нет.
+ */
+.is-phone .modal.mod-sidebar-layout .modal-content .io-tabshost > .io-tabsscroll.vertical-tab-content {
+  padding-top: var(--size-4-4);
+}
+.is-phone .modal.mod-sidebar-layout .modal-content .io-tabshost > .io-tabsbar {
+  padding-top: calc(var(--modal-header-height, 0px) + 8px);
+  background: var(--settings-background, var(--background-primary));
+}
 .io-tabsrow--parked {
   display: none !important;
 }

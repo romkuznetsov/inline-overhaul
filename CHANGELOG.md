@@ -21,7 +21,18 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
 
 ## Unreleased
 
+## 0.18.0
+
+_2026-12-07 · [all changes since 0.17.0](https://github.com/romkuznetsov/inline-overhaul/compare/0.17.0...0.18.0)_
+
+> [!NOTE]
+> ✨ **1** new thing · 🐛 **1** bug fix
+>
+> **New in this release**
+> - **A toolbar above the keyboard on phones and tablets**
+
 1. ✨ **A toolbar above the keyboard on phones and tablets.** Two buttons open `tagWheel Left` and `tagWheel Right`; `Mobile toolbar` on the **General** tab turns it off
+2. 🐛 **All settings tabs are tappable on a phone.** Obsidian's floating header no longer covers the first row of tabs, and the gap between the tabs and the first block is gone
 
 ## 0.17.0
 
