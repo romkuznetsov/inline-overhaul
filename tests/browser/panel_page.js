@@ -195,16 +195,33 @@ tagwheelTouch.mountTagWheelTouch({
   register: () => {},
 }, { Platform: { isMobile: true } });
 
+/*
+ * Боковые панели Obsidian слушают касания ниже окна. Здесь вместо них — счётчик
+ * на `body`: при открытой панели до него не доходит ни одно касание заметки.
+ */
+let leakedTouches = 0;
+for (const name of ["touchstart", "touchmove"]) document.body.addEventListener(name, () => { leakedTouches++; });
+
+/** Кнопка стороны на телефоне при открытой панели: смена стороны, как `Tab`. */
+window.__ioPanelSwitchSide = async function () {
+  const switched = tagwheelTouch.switchSessionSide();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const st = window.__tagWheelState || null;
+  return { switched, mode: st && st.session ? String(st.session.mode) : "" };
+};
+
 /**
  * Жест пальцем по строке панели: настоящие `TouchEvent` на узле строки.
  * `path` — смещения от середины строки; одна точка — касание. Ответ — замер и
  * то, было ли погашено листание заметки (`preventDefault` у `touchmove`).
  */
-window.__ioPanelSwipe = async function (path, clearOfScroller) {
+window.__ioPanelSwipe = async function (path, clearOfScroller, atEdge) {
   const st = window.__tagWheelState || null;
   const el = lineEl(st ? Number(st.lineNumber) : 0);
   const box = el.getBoundingClientRect();
-  let x0 = box.left + Math.min(box.width / 2, 200);
+  leakedTouches = 0;
+  /* `atEdge` — от левого края экрана, откуда Obsidian выдвигает левую панель. */
+  let x0 = atEdge ? 4 : box.left + Math.min(box.width / 2, 200);
   let y0 = (box.top + box.bottom) / 2;
   if (clearOfScroller) {
     /*
@@ -239,7 +256,7 @@ window.__ioPanelSwipe = async function (path, clearOfScroller) {
   const last = path[path.length - 1];
   fire("touchend", last[0], last[1]);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  return { ...window.__ioPanelProbe(), movePrevented };
+  return { ...window.__ioPanelProbe(), movePrevented, leakedTouches };
 };
 
 /**

@@ -215,6 +215,18 @@ const PANEL_INJECTIONS = {
     find: "        want = Math.round((py - segY) / ROW);",
     replace: "        want = 0;",
   },
+  /* Касание при открытой панели доходит до боковых панелей Obsidian. */
+  "touch-leaks": {
+    file: "src/ui/tagwheel_touch.js",
+    find: "    e.stopPropagation();\n    return true;",
+    replace: "    return true;",
+  },
+  /* Кнопка стороны не меняет сторону. */
+  "side-stuck": {
+    file: "src/ui/tagwheel_touch.js",
+    find: "  press(state, SWITCH_KEY);\n",
+    replace: "",
+  },
   "scroller-silent": {
     file: "src/ui/tagwheel_scroller_overlay.js",
     find: "function getAnchorRect(editor, lineNumber, controlLine) {\n  try {",

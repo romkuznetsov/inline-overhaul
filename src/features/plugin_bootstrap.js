@@ -9,7 +9,7 @@
  * разработчика не роняет плагин; не собралась панель — плагин без вкладки.
  */
 
-const { Modal, Notice, Component, MarkdownRenderer, Platform, addIcon } = require("obsidian");
+const { Modal, Notice, Component, MarkdownRenderer, Platform, addIcon, setIcon } = require("obsidian");
 const cmState = require("@codemirror/state");
 
 const __commandIds = require("./command_ids.js");
@@ -204,7 +204,7 @@ async function load(plugin) {
   /* Value-ссылка идёт за переименованной заметкой (`В-238`). */
   __linkValueRename.followNoteRenames(plugin);
   /* tagWheel пальцем: только телефон и планшет, на ПК не ставится. */
-  __tagwheelTouch.mountTagWheelTouch(plugin, { Platform });
+  __tagwheelTouch.mountTagWheelTouch(plugin, { Platform, setIcon });
 
   const devEnabled = !!(readCfgPath(plugin.getConfig && plugin.getConfig(), "advanced.devMode.enabled") === true);
   if (devEnabled) {

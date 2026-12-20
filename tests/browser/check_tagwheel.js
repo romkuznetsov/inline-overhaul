@@ -95,6 +95,7 @@ async function main() {
       bad("свайп вниз значение не сменил: «" + swipedDown.lineDrawn + "»");
     }
     if (!swipedDown.movePrevented) bad("при открытой панели свайп листает заметку: `touchmove` не погашен");
+    if (swipedDown.leakedTouches) bad("касание при открытой панели дошло до обработчиков Obsidian: " + swipedDown.leakedTouches);
     const swipedBack = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [0, -12], [0, -42]]));
     if (swipedBack.lineDrawn !== stepped.lineDrawn) {
       bad("свайп вверх не вернул значение: «" + swipedBack.lineDrawn + "» вместо «" + stepped.lineDrawn + "»");
@@ -106,6 +107,17 @@ async function main() {
     const swipedSideBack = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [-12, 0], [-40, 0]]));
     if (swipedSideBack.activeFieldId !== swipedBack.activeFieldId || swipedSideBack.lineDrawn !== stepped.lineDrawn) {
       bad("свайп вбок и обратно не вернул панель: «" + swipedSideBack.lineDrawn + "»");
+    }
+    /* Его слова с iPhone: «при свайпе пальцем открывается левое и правое меню obsidian». */
+    const fromEdge = await page.evaluate(() => window.__ioPanelSwipe([[0, 0], [12, 0], [60, 0]], false, true));
+    if (!fromEdge.movePrevented || fromEdge.leakedTouches) {
+      bad("свайп от края при открытой панели дошёл до Obsidian: погашен " + fromEdge.movePrevented + ", дошло " + fromEdge.leakedTouches);
+    }
+    /* Кнопка `tagWheel Left` при открытой панели — сторона Right, и обратно. */
+    const sideA = await page.evaluate(() => window.__ioPanelSwitchSide());
+    const sideB = await page.evaluate(() => window.__ioPanelSwitchSide());
+    if (!sideA.switched || !sideB.switched || sideA.mode === sideB.mode) {
+      bad("кнопка стороны сторону не сменила: " + JSON.stringify([sideA, sideB]));
     }
 
     /* ---- 4. Оверлей скроллера нарисован и стоит у своей строки --------- */
