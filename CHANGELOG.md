@@ -6,7 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Release dates are ISO 8601, `YYYY-MM-DD`.
 
-<!-- Сделанное между выпусками копится в `## Unreleased
+<!-- Сделанное между выпусками копится в `## Unreleased`; в коммите выпуска раздел
+     переименовывается в номер версии, и под заголовок встаёт строка с датой и
+     ссылкой на сравнение. Сборка `## Unreleased` намеренно пропускает: у него нет
+     номера, с которым его можно сравнить.
+
+     ЗАГОЛОВОК ВЕРСИИ — ОДНО СЛОВО, без скобок и без даты в самой строке.
+     `tools/build/gen_release_notes.js` ищет `^##\s+(\S+)\s*$`, и формат Keep a
+     Changelog с датой в заголовке сломал бы сборку.
+
+     Форма пункта — его слово 2026-09-19: нумерованный, в одну строку, лаконичный,
+     нумерация сквозная через все разделы версии. Держит форму
+     `tests/regression/release_notes_tests.js`. -->
+
+## Unreleased
+
+1. 🐛 **The screen holds still while tagWheel is open.** A swipe no longer slides out the side menus, even from the screen edge
+2. 🐛 **The tagWheel buttons stay and switch sides.** The toolbar above the keyboard no longer disappears when tagWheel opens; with tagWheel open, the `tagWheel Left` button shows the Right icon and switches the side, and the other way round
 
 ## 0.18.1
 

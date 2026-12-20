@@ -99,8 +99,9 @@ function run(points) {
   const untouchable = new Proxy({}, { get: (_, key) => { throw new Error("на ПК тронут плагин: " + String(key)); } });
   touch.mountTagWheelTouch(untouchable, { Platform: { isMobile: false } });
   touch.mountTagWheelTouch(untouchable, { Platform: undefined });
-  /* Без постановки и клавиатуру прятать некому: вызов из команды на ПК — пустой. */
-  touch.hideKeyboardForSession();
+  /* Без постановки и клавиатуру прятать некому: вызовы из команды на ПК — пустые. */
+  touch.syncToolbar();
+  assert.equal(touch.switchSessionSide(), false, "на ПК кнопка стороны идёт обычным путём");
   ok("на ПК жесты не ставятся");
 }
 

@@ -4,8 +4,9 @@
 /*
  * tagWheel пальцем (мобильные, шаг 2), по принятому макету версии 6: пока
  * tagWheel открыт, свайп по заметке вверх-вниз меняет значение, вбок — поле,
- * ось меняется в одном жесте; заметка в это время не листается. Касание по
- * строке Scroller выбирает это значение, касание в другом месте применяет.
+ * ось меняется в одном жесте; заметка в это время не листается, а боковые
+ * панели Obsidian не выезжают — ни от середины, ни от края. Касание по строке
+ * Scroller выбирает это значение, касание в другом месте применяет.
  *
  * ponytail: жест не зовёт движок напрямую, а шлёт ту же клавишу, что нажал бы
  * человек (`behavior.keymap` сессии), — движок под З3 не правится. Предел:
@@ -19,11 +20,13 @@ const AXIS = 10;
 const TURN = 24;
 const STEP_FIRST = 24;
 const STEP_NEXT = 48;
-const EDGE = 20;
 const TAP_MS = 500;
 
 const SCROLLER_BOX = ".io-twscroller--shown";
 const SCROLLER_ROW = ".io-twscroller__row";
+/* Панель Obsidian над клавиатурой: её кнопки и прокрутка живут как обычно. */
+const APP_TOOLBAR = ".mobile-toolbar";
+const SIDE_COMMANDS = ["open-tagwheel-left", "open-tagwheel-right"];
 
 /**
  * Счёт шагов одного жеста. Чистая: точки на входе, шаги на выходе.
@@ -111,9 +114,16 @@ function stepKey(kind, dir) {
   return dir > 0 ? ["nextField", "ArrowRight"] : ["prevField", "ArrowLeft"];
 }
 const APPLY_KEY = ["apply", "Enter"];
+const SWITCH_KEY = ["switchMode", "Tab"];
 
-/** @type {{ win: Window, doc: Document } | null} */
+/** @type {{ win: Window, doc: Document, plugin: any, setIcon: any } | null} */
 let mounted = null;
+/** Текст заметки, у которого снята экранная клавиатура на время сессии. */
+/** @type {HTMLElement | null} */
+let quiet = null;
+/** Значок, который сейчас стоит на кнопках сторон: `null` — их собственный. */
+/** @type {string | null | undefined} */
+let shownFlip;
 
 /** Открытая сессия tagWheel или `null`. */
 function activeSession() {
@@ -157,35 +167,47 @@ function scrollerHit(doc, x, y, lineMiddle) {
  * Ставит жесты. На ПК не делает ничего.
  *
  * @param {any} plugin
- * @param {{ Platform: any }} deps
+ * @param {{ Platform: any, setIcon?: any }} deps
  */
 function mountTagWheelTouch(plugin, deps) {
   if (!deps.Platform || !deps.Platform.isMobile) return;
   const win = window;
   const doc = document;
-  mounted = { win, doc };
+  mounted = { win, doc, plugin, setIcon: deps.setIcon };
+
+  /*
+   * Боковые панели Obsidian ведут свой свайп обработчиками ниже по дереву:
+   * перехват на окне гасит касание до них (`app.js` 1.15.1). Панель над
+   * клавиатурой не трогается: её кнопки нажимаются, список листается.
+   */
+  const hold = (/** @type {TouchEvent} */ e) => {
+    if (!activeSession()) return false;
+    const target = /** @type {any} */ (e.target);
+    if (target && typeof target.closest === "function" && target.closest(APP_TOOLBAR)) return false;
+    e.stopPropagation();
+    return true;
+  };
 
   /** @type {{ gesture: ReturnType<typeof createGesture>, x: number, y: number, t: number } | null} */
   let g = null;
 
   const onStart = (/** @type {TouchEvent} */ e) => {
     g = null;
+    if (!hold(e)) return;
     const state = activeSession();
     if (!state || e.touches.length !== 1) return;
     const root = state.editor && state.editor.cm ? state.editor.cm.dom : null;
     if (!root || !root.contains(/** @type {Node} */ (e.target))) return;
     const t = e.touches[0];
     if (!t) return;
-    /* Края экрана — системе и боковым панелям Obsidian. */
-    if (t.clientX < EDGE || win.innerWidth - t.clientX < EDGE) return;
     g = { gesture: createGesture(t.clientX, t.clientY), x: t.clientX, y: t.clientY, t: Date.now() };
   };
 
   const onMove = (/** @type {TouchEvent} */ e) => {
+    /* Пока tagWheel открыт, ни заметка, ни экран не двигаются. */
+    if (hold(e)) e.preventDefault();
     const state = activeSession();
     if (!g || !state) { g = null; return; }
-    /* Пока tagWheel открыт, заметка не листается. */
-    e.preventDefault();
     const t = e.touches[0];
     if (!t) return;
     for (const step of g.gesture.move(t.clientX, t.clientY)) press(state, stepKey(step.kind, step.dir));
@@ -194,6 +216,7 @@ function mountTagWheelTouch(plugin, deps) {
   const onEnd = (/** @type {TouchEvent} */ e) => {
     const held = g;
     g = null;
+    hold(e);
     const state = activeSession();
     if (!held || !state) return;
     /* Ни щелчка мышью, ни фокуса вслед за жестом: клавиатура не открывается. */
@@ -206,28 +229,79 @@ function mountTagWheelTouch(plugin, deps) {
     const steps = scrollerTapSteps(hit);
     for (let i = 0; i < steps.count; i++) press(state, stepKey("value", steps.dir));
   };
+  const onEndThenSync = (/** @type {TouchEvent} */ e) => { onEnd(e); syncToolbar(); };
 
   const opts = { capture: true, passive: false };
-  plugin.registerDomEvent(doc, "touchstart", onStart, opts);
-  plugin.registerDomEvent(doc, "touchmove", onMove, opts);
-  plugin.registerDomEvent(doc, "touchend", onEnd, opts);
-  plugin.registerDomEvent(doc, "touchcancel", onEnd, opts);
-  plugin.register(() => { mounted = null; });
+  plugin.registerDomEvent(win, "touchstart", onStart, opts);
+  plugin.registerDomEvent(win, "touchmove", onMove, opts);
+  plugin.registerDomEvent(win, "touchend", onEndThenSync, opts);
+  plugin.registerDomEvent(win, "touchcancel", onEndThenSync, opts);
+  plugin.register(() => { endQuiet(); mounted = null; shownFlip = undefined; });
+}
+
+function endQuiet() {
+  if (quiet) quiet.removeAttribute("inputmode");
+  quiet = null;
 }
 
 /**
- * tagWheel открылся: на телефоне экранная клавиатура убирается и после
- * закрытия не возвращается, пока человек сам не коснётся заметки.
+ * Сессия открылась, сменила сторону или закрылась: клавиатура и кнопки панели
+ * Obsidian приводятся к ней.
+ *
+ * Панель над клавиатурой Obsidian показывает, пока у заметки фокус
+ * (`update()` в `app.js` 1.15.1), поэтому фокус остаётся, а клавиатура
+ * снимается `inputmode="none"` и возвращается после закрытия, когда человек
+ * коснётся заметки.
+ *
+ * Кнопки `tagWheel Left` / `tagWheel Right` при открытой сессии показывают
+ * другую сторону: нажатие её и включает (`switchSessionSide`).
  */
-function hideKeyboardForSession() {
+function syncToolbar() {
+  if (!mounted) return;
   const state = activeSession();
-  const content = state && state.editor && state.editor.cm ? state.editor.cm.contentDOM : null;
-  if (content && typeof content.blur === "function") content.blur();
+  if (!state) {
+    endQuiet();
+  } else {
+    const content = state.editor && state.editor.cm ? state.editor.cm.contentDOM : null;
+    if (content && content !== quiet) {
+      endQuiet();
+      content.setAttribute("inputmode", "none");
+      /* Новый `inputmode` iOS читает при фокусе: перефокус убирает клавиатуру. */
+      content.blur();
+      content.focus();
+      quiet = content;
+    }
+  }
+  const commands = mounted.plugin && mounted.plugin.app ? mounted.plugin.app.commands : null;
+  if (!commands || typeof commands.findCommand !== "function" || typeof mounted.setIcon !== "function") return;
+  const flip = state && !state.custom ? (state.session && state.session.mode === "right" ? "io-tagwheel-left" : "io-tagwheel-right") : null;
+  if (flip === shownFlip) return;
+  shownFlip = flip;
+  const buttons = Array.from(mounted.doc.querySelectorAll(APP_TOOLBAR + " .mobile-toolbar-option"));
+  for (const id of SIDE_COMMANDS) {
+    const cmd = commands.findCommand(mounted.plugin.manifest.id + ":" + id);
+    if (!cmd) continue;
+    for (const el of buttons) if (el.getAttribute("aria-label") === cmd.name) mounted.setIcon(el, flip || cmd.icon);
+  }
+}
+
+/**
+ * Кнопка `tagWheel Left` / `Right` при открытой сессии: панель меняет сторону,
+ * как `Tab`, вместо второго открытия. У custom block сторон нет — `false`, и
+ * команда идёт обычным путём. На ПК не ставится и всегда `false`.
+ */
+function switchSessionSide() {
+  const state = activeSession();
+  if (!state || state.custom) return false;
+  press(state, SWITCH_KEY);
+  syncToolbar();
+  return true;
 }
 
 module.exports = {
   createGesture,
   scrollerTapSteps,
   mountTagWheelTouch,
-  hideKeyboardForSession,
+  syncToolbar,
+  switchSessionSide,
 };

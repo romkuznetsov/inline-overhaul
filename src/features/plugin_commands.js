@@ -175,6 +175,8 @@ function focusOutsideNoteText() {
   return !!(el && typeof el.closest === "function" && el.closest(".metadata-container, .inline-title, .view-header-title"));
 }
 
+const SIDE_COMMAND_IDS = new Set(["open-tagwheel-left", "open-tagwheel-right"]);
+
 /**
  * Вход команды текста: фокус вне текста — молчит; иначе своя ступень отмены.
  * История CM склеивает правку без `userEvent` с набором быстрее `newGroupDelay`
@@ -305,6 +307,8 @@ function registerPkm(plugin) {
       /* Значок есть у команд tagWheel: с ним команду ставят в панель Obsidian над клавиатурой. */
       ...(d.icon ? { icon: d.icon } : {}),
       callback: async () => {
+        /* Кнопка стороны при открытом tagWheel (телефон) меняет сторону, а не открывает заново. */
+        if (SIDE_COMMAND_IDS.has(id) && __tagwheelTouch.switchSessionSide()) return;
         if (textCommandBlocked(plugin)) return;
         /* Вставка блока снимается изнутри своего блока кода (6.3, стенд `command-field-block`): охрана кода её не держит. */
         const own = d.commandField ? __commandField.fieldCategories(plugin.getConfig(), d.commandField.key).find((c) => c.key === d.commandField.category) : null;
@@ -323,7 +327,7 @@ function registerPkm(plugin) {
           }
           const macroSettings = fresh.makeSettings(cfg);
           await runPkmRuntime(plugin, fresh.v2Command, cfg, macroSettings);
-          if (fresh.v2Command === "tagWheel") __tagwheelTouch.hideKeyboardForSession();
+          if (fresh.v2Command === "tagWheel") __tagwheelTouch.syncToolbar();
         }, { codeOk: !!own && own.id === "block" });
       },
     });
