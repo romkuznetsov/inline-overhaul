@@ -19,7 +19,12 @@ Release dates are ISO 8601, `YYYY-MM-DD`.
      нумерация сквозная через все разделы версии. Держит форму
      `tests/regression/release_notes_tests.js`. -->
 
-## Unreleased
+## 0.18.2
+
+_2026-12-20 · [all changes since 0.18.1](https://github.com/romkuznetsov/inline-overhaul/compare/0.18.1...0.18.2)_
+
+> [!NOTE]
+> 🐛 **2** bug fixes
 
 1. 🐛 **The screen holds still while tagWheel is open.** A swipe no longer slides out the side menus, even from the screen edge
 2. 🐛 **The tagWheel buttons stay and switch sides.** The toolbar above the keyboard no longer disappears when tagWheel opens; with tagWheel open, the `tagWheel Left` button shows the Right icon and switches the side, and the other way round
